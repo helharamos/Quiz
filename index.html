@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia | Te Amo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        rose: {
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            900: '#881337',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505; 
+            color: #f5f5f5;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            background: rgba(244, 63, 94, 0.1);
+            border-color: rgba(244, 63, 94, 0.5);
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.1);
+        }
+        .correct {
+            background: rgba(16, 185, 129, 0.15) !important;
+            border-color: #10b981 !important;
+        }
+        .incorrect {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: #ef4444 !important;
+        }
+        .floating-bg {
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative selection:bg-rose-500 selection:text-white p-4">
+
+    <div class="fixed top-0 left-1/4 w-[500px] h-[500px] bg-rose-900/20 rounded-full mix-blend-screen filter blur-[100px] pointer-events-none floating-bg"></div>
+    <div class="fixed bottom-0 right-1/4 w-[600px] h-[600px] bg-purple-900/15 rounded-full mix-blend-screen filter blur-[120px] pointer-events-none floating-bg" style="animation-delay: -10s;"></div>
+
+    <div id="start-screen" class="glass-card max-w-2xl w-full p-10 md:p-16 rounded-[2.5rem] text-center relative z-10">
+        <div class="icon-container inline-block mb-8">
+            <svg class="w-14 h-14 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+        </div>
+        <h1 class="title-text text-4xl md:text-5xl font-serif font-semibold mb-6 text-white leading-tight">¿Cuánto recuerdas<br><span class="italic text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-300">de nosotros?</span></h1>
+        <p class="subtitle-text text-neutral-400 font-light text-lg mb-8 leading-relaxed max-w-lg mx-auto">
+            He preparado un pequeño juego con detalles de nuestra historia. Veamos qué tan buena es tu memoria para las cosas importantes (y para nuestras ocurrencias).
+        </p>
+        
+        <div class="start-btn-container mt-8">
+            <button onclick="startQuiz()" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-black font-medium hover:bg-rose-500 hover:text-white transition-all duration-500 hover:shadow-[0_0_30px_rgba(244,63,94,0.4)]">
+                Empezar juego
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="quiz-container" class="glass-card max-w-2xl w-full p-8 md:p-12 rounded-[2.5rem] relative z-10 hidden">
+        <div class="mb-10 quiz-header">
+            <div class="flex justify-between text-xs font-sans mb-3 text-neutral-400 uppercase tracking-widest">
+                <span id="question-counter" class="font-medium"></span>
+                <span class="text-rose-400 font-medium tracking-widest">Nuestra Historia</span>
+            </div>
+            <div class="h-1.5 w-full bg-neutral-800/50 rounded-full overflow-hidden backdrop-blur-sm">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-full transition-all duration-700 ease-out w-0"></div>
+            </div>
+        </div>
+
+        <div class="min-h-[100px] flex items-center mb-8">
+            <h2 id="question-text" class="text-2xl md:text-3xl font-serif text-white leading-snug"></h2>
+        </div>
+
+        <div id="options-container" class="space-y-4 mb-8">
+        </div>
+
+        <div id="feedback-container" class="hidden text-center mt-8">
+            <p id="feedback-text" class="text-lg font-light mb-6 text-neutral-300"></p>
+            <button id="next-btn" onclick="nextQuestion()" class="px-8 py-3 rounded-full border border-white/20 text-white font-medium hover:bg-white hover:text-black transition-all duration-300">
+                Siguiente pregunta
+            </button>
+        </div>
+    </div>
+
+    <div id="end-screen" class="glass-card max-w-2xl w-full p-10 md:p-16 rounded-[2.5rem] text-center relative z-10 hidden">
+        <div class="icon-container mb-6">
+            <svg class="w-16 h-16 text-rose-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-serif font-semibold mb-4 text-white">¡Has terminado!</h2>
+        <p id="final-score" class="text-xl text-rose-400 font-serif italic mb-8"></p>
+        
+        <div class="p-8 rounded-3xl bg-neutral-900/40 border border-white/5 mb-10 shadow-inner">
+            <p id="final-message" class="text-neutral-300 font-light text-lg leading-relaxed"></p>
+        </div>
+
+        <div class="inline-block p-[1px] bg-gradient-to-r from-rose-500 via-purple-500 to-rose-500 rounded-2xl">
+            <div class="px-8 py-5 bg-[#0a0a0a] rounded-2xl flex flex-col items-center justify-center min-w-[280px]">
+                <p class="text-xs text-rose-400 uppercase tracking-[0.2em] mb-2 font-medium">Has desbloqueado</p>
+                <p class="text-2xl text-white font-serif">Vale por muchos besitos<br><span class="italic text-neutral-400 text-lg">pero muchooooos</span> ❤️</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Si somos 100% sinceros, ¿qué fue lo primero que pasó por mi mente la primera vez que empezamos a salir?",
+                options: [
+                    "Seguro le caigo mal.",
+                    "Esta mujer es el amor de mi vida y sera mi novia.",
+                    "Que mujer mas hermosa",
+                    "Se nota que tiene un carácter fuertísimo pero es divertida."
+                ],
+                correctIndex: 1,
+                feedback: "¡Exacto! Desde el primer momento me cautivaste por completo y tu vibra es inigualable."
+            },
+            {
+                question: "Una vez te dije que algo que me diste hizo que 'me hablara gente que ni conozco'. ¿Qué era?",
+                options: [
+                    "Una chaqueta muy llamativa",
+                    "Un hechizo",
+                    "Un perfume",
+                    "Un corte de cabello"
+                ],
+                correctIndex: 2,
+                feedback: "¡El perfume! Olía tan delicioso que me volviste irresistible (pero obvio solo para ti)."
+            },
+            {
+                question: "Cuando me mandaste los stickers de tus mascotas, ¿cómo definiste a uno de los animales raros del sticker?",
+                options: [
+                    "Un perro-gato",
+                    "Es perrigata",
+                    "Un león miniatura",
+                    "Es un alien"
+                ],
+                correctIndex: 1,
+                feedback: "¡Perrigata! Tu forma de describirla es única jajaja."
+            },
+            {
+                question: "¿Cuál es ese pequeño detalle tuyo que, aunque lo hagas sin darte cuenta, siempre me deja bobo y enamorado?",
+                options: [
+                    "Cuando me miras de reojo tratando de aguantarte la risa.",
+                    "La cara que haces cuando te concentras o estás haciendo algo tuyo.",
+                    "Cuando te emocionas hablando de algo que te apasiona.",
+                    "Ser capaz de leerme la mente.",
+                ],
+                correctIndex: 0,
+                feedback: "¡Totalmente! Eres mi lugar feliz y mi persona favorita para reír en este mundo."
+            },
+            {
+                question: "¿Cuál es la fecha exacta de nuestro aniversario?",
+                options: [
+                    "8 de febrero",
+                    "18 de marzo",
+                    "8 de marzo",
+                    "28 de abril"
+                ],
+                correctIndex: 2,
+                feedback: "¡8 de marzo! Una fecha que jamás podría olvidar en la vida."
+            },
+            {
+                question: "¿Cómo se llama nuestro 'hijo' enojón?",
+                options: [
+                    "Michi",
+                    "Bartolomeo",
+                    "Garfiel",
+                    "Firulais"
+                ],
+                correctIndex: 1,
+                feedback: "¡Bartolomeo! Nuestro niño enojón pero hermoso."
+            },
+            {
+                question: "Siempre que vamos a Copa, ¿qué es lo que te pido sin falta?",
+                options: [
+                    "Un café helado",
+                    "Un jugo de mora",
+                    "Un chocomal",
+                    "Una limonada"
+                ],
+                correctIndex: 2,
+                feedback: "¡Un chocomal! Nunca falla cuando vamos para allá."
+            },
+            {
+                question: "Una tarde por mensaje me pediste el favor de que te llevara algo muy específico que estaba en 'las congeladoras'. ¿Qué era?",
+                options: [
+                    "Helado de vainilla",
+                    "Hielo para un jugo",
+                    "Unas frambuesas",
+                    "Pulpa de mora"
+                ],
+                correctIndex: 2,
+                feedback: "¡Sí! 'Amor, me traes por favor unas frambuesas de las congeladoras'. Tus antojos siempre son órdenes."
+            },
+            {
+                question: "Apenas compraste tu celular nuevo, ¿con qué cosa específica te tuve que ayudar casi de inmediato?",
+                options: [
+                    "A pasar tus contactos",
+                    "A instalar WhatsApp",
+                    "A poner el widget de fotos",
+                    "A configurar la alarma"
+                ],
+                correctIndex: 2,
+                feedback: "¡A poner el widget de fotos!"
+            },
+            {
+                question: "¿Cuál fue la primera comida que me preparaste?",
+                options: [
+                    "Unas pastas",
+                    "Cazuela",
+                    "Hamburguesas",
+                    "Arroz con pollo"
+                ],
+                correctIndex: 1,
+                feedback: "¡Cazuela! Qué delicia, desde ese día me enamoraste también por el estómago."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // GSAP Animación inicial (Corregida con clearProps)
+        gsap.from("#start-screen .icon-container, #start-screen .title-text, #start-screen .subtitle-text, .start-btn-container", {
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.15,
+            ease: "power3.out",
+            delay: 0.2,
+            clearProps: "all"
+        });
+
+        function startQuiz() {
+            gsap.to("#start-screen", {
+                y: -30,
+                opacity: 0,
+                duration: 0.5,
+                ease: "power2.in",
+                onComplete: () => {
+                    document.getElementById('start-screen').classList.add('hidden');
+                    document.getElementById('quiz-container').classList.remove('hidden');
+                    loadQuestion();
+                    
+                    gsap.from("#quiz-container", {
+                        scale: 0.95,
+                        opacity: 0,
+                        duration: 0.8,
+                        ease: "back.out(1.7)"
+                    });
+                }
+            });
+        }
+
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            document.getElementById('question-counter').innerText = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            document.getElementById('question-text').innerText = currentQ.question;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            document.getElementById('feedback-container').classList.add('hidden');
+
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-5 rounded-2xl border border-white/10 bg-white/5 text-neutral-200 font-sans text-base md:text-lg flex items-center justify-between group opacity-0 translate-y-4';
+                
+                btn.innerHTML = `
+                    <span class="pr-4">${option}</span>
+                    <div class="flex-shrink-0 w-6 h-6 rounded-full border-2 border-white/20 group-hover:border-rose-400 flex items-center justify-center transition-colors duration-300">
+                        <div class="w-2.5 h-2.5 rounded-full bg-rose-400 opacity-0 transition-opacity duration-300 inner-dot"></div>
+                    </div>
+                `;
+                
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            gsap.fromTo("#question-text", 
+                { opacity: 0, x: -20 }, 
+                { opacity: 1, x: 0, duration: 0.6, ease: "power2.out" }
+            );
+            
+            gsap.to(".option-btn", {
+                opacity: 1,
+                y: 0,
+                duration: 0.5,
+                stagger: 0.1,
+                ease: "power2.out",
+                delay: 0.2
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQ.correctIndex;
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                
+                if (idx === currentQ.correctIndex) {
+                    btn.classList.add('correct');
+                    btn.querySelector('.inner-dot').style.opacity = '1';
+                    btn.querySelector('.inner-dot').style.backgroundColor = '#10b981';
+                    gsap.to(btn, { scale: 1.02, duration: 0.3, ease: "back.out(2)" });
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('incorrect');
+                    gsap.to(btn, { x: [-5, 5, -5, 5, 0], duration: 0.4, ease: "power1.inOut" });
+                } else {
+                    btn.style.opacity = '0.5';
+                }
+            });
+
+            if (isCorrect) score++;
+
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackText = document.getElementById('feedback-text');
+            
+            feedbackText.innerHTML = isCorrect 
+                ? `✨ <span class="text-emerald-400 font-medium">¡Correcto!</span> <br><span class="text-sm mt-2 block">${currentQ.feedback}</span>` 
+                : `💔 <span class="text-rose-400 font-medium">Casi...</span> <br><span class="text-sm mt-2 block">${currentQ.feedback}</span>`;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('next-btn').innerText = "Ver resultado final";
+            }
+            
+            feedbackContainer.classList.remove('hidden');
+            gsap.fromTo(feedbackContainer,
+                { opacity: 0, y: 20 },
+                { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
+            );
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            gsap.to("#quiz-container > div:not(.quiz-header)", {
+                opacity: 0,
+                y: -20,
+                duration: 0.4,
+                ease: "power2.in",
+                onComplete: () => {
+                    if (currentQuestionIndex < questions.length) {
+                        loadQuestion();
+                        gsap.set("#quiz-container > div:not(.quiz-header)", { opacity: 1, y: 0 });
+                    } else {
+                        showEndScreen();
+                    }
+                }
+            });
+        }
+
+        function showEndScreen() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const endScreen = document.getElementById('end-screen');
+            endScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = `Acertaste ${score} de ${questions.length} preguntas`;
+            
+            let message = score === questions.length 
+                ? "¡Impresionante! Recuerdas cada pequeña tontería y detalle nuestro. Me encanta saber que prestas tanta atención a nuestros momentos. Eres la mejor compañía del mundo."
+                : "Tal vez la memoria falle un poquito a veces, ¡pero lo que importa es que seguimos sumando momentos! Te amo muchísimo, gracias por aguantar mis ocurrencias.";
+            
+            document.getElementById('final-message').innerText = message;
+
+            gsap.from("#end-screen > *", {
+                y: 30,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.15,
+                ease: "back.out(1.5)"
+            });
+        }
+    </script>
+</body>
+</html>
